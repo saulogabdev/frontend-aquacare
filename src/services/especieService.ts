@@ -1,5 +1,5 @@
 import { API_URL, apiFetch, erroDaResposta } from "./api";
-import { Alerta, Animal, AnimalAquario, DadosAnimalAquario } from "@/types";
+import { Alerta, Animal, AnimalAquario, DadosAnimalAquario, NovoAnimal } from "@/types";
 
 function cabecalhos(token: string) {
     return {
@@ -72,5 +72,33 @@ export async function removerAnimalDoAquario(token: string, idAssociacao: number
 
     if (!response.ok) {
         throw await erroDaResposta(response, "Falha ao remover a espécie");
+    }
+}
+
+// mesmo tipo de agua, compativeis com os peixes atuais e que ainda nao estao no aquario
+export async function listarEspeciesRecomendadas(token: string, idAquario: number): Promise<Animal[]> {
+    const response = await apiFetch(`${API_URL}/aquarios/${idAquario}/especies-recomendadas`, {
+        method: "GET",
+        headers: cabecalhos(token),
+    });
+
+    if (!response.ok) {
+        throw await erroDaResposta(response, "Falha ao buscar as espécies recomendadas");
+    }
+
+    const recomendadas: Animal[] = await response.json();
+    return recomendadas;
+}
+
+// so admin; o backend recusa nome cientifico repetido
+export async function cadastrarAnimal(token: string, novo: NovoAnimal): Promise<void> {
+    const response = await apiFetch(`${API_URL}/animal/cadastrar`, {
+        method: "POST",
+        headers: cabecalhos(token),
+        body: JSON.stringify(novo),
+    });
+
+    if (!response.ok) {
+        throw await erroDaResposta(response, "Falha ao cadastrar a espécie");
     }
 }

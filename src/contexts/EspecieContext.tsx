@@ -9,6 +9,7 @@ type EspecieContextType = {
     animais: Animal[];
     carregando: boolean;
     erro: string;
+    recarregar: () => void;
 };
 
 const EspecieContext = createContext<EspecieContextType | null>(null);
@@ -18,6 +19,8 @@ export function EspecieProvider({ children }: { children: ReactNode }) {
     const [animais, setAnimais] = useState<Animal[]>([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
+    // mudar a versao dispara o efeito de novo (ex.: o admin cadastrou uma especie)
+    const [versao, setVersao] = useState(0);
 
     useEffect(() => {
         async function carregarAnimais() {
@@ -43,10 +46,10 @@ export function EspecieProvider({ children }: { children: ReactNode }) {
             }
         }
         carregarAnimais();
-    }, [token, sair]);
+    }, [token, sair, versao]);
 
     return (
-        <EspecieContext.Provider value={{ animais, carregando, erro }}>
+        <EspecieContext.Provider value={{ animais, carregando, erro, recarregar: () => setVersao((v) => v + 1) }}>
             {children}
         </EspecieContext.Provider>
     );

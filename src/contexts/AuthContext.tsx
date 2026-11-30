@@ -1,5 +1,5 @@
 import { createContext, useState, ReactNode, useContext, useEffect, useCallback } from "react";
-import { buscarMeuUsuario, login } from "@/services/usuarioService";
+import { atualizarConta, buscarMeuUsuario, login } from "@/services/usuarioService";
 import { ehSessaoExpirada, MENSAGEM_SESSAO_EXPIRADA } from "@/services/api";
 import { Usuario } from "@/types";
 import { obterToken, salvarToken, removerToken } from "@/services/tokenStorage";
@@ -11,7 +11,8 @@ type AuthContextType = {
     carregando: boolean,
     aviso: string,
     entrar: (email: string, senha: string) => Promise<void>,
-    sair: (aviso?: string) => Promise<void>
+    sair: (aviso?: string) => Promise<void>,
+    editarConta: (nome: string, email: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -50,6 +51,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setToken(null);
     }, []);
 
+    async function editarConta(nome: string, email: string): Promise<void> {
+        if (token === null || usuario === null) {
+            throw new Error("Usuário não autenticado");
+        }
+        try {
+            const novoToken = await atualizarConta(token, usuario.id, nome, email);
+            // troca o token salvo; o efeito abaixo busca o usuario de novo com os dados novos
+            await salvarToken(novoToken);
+            setToken(novoToken);
+        } catch (error) {
+            if (ehSessaoExpirada(error)) {
+                await sair(MENSAGEM_SESSAO_EXPIRADA);
+            }
+            throw error;
+        }
+    }
+
     useEffect(() => {
         async function carregarUsuario() {
             if (token === null) {
@@ -69,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, [token, sair]);
 
     return (
-        <AuthContext.Provider value={{ token, usuario, carregando, aviso, entrar, sair }}>
+        <AuthContext.Provider value={{ token, usuario, carregando, aviso, entrar, sair, editarConta }}>
             {children}
         </AuthContext.Provider>
     );

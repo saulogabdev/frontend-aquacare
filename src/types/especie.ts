@@ -76,3 +76,6 @@ export type DadosPlantaAquario = {
   idAquario: number;
   quantidade: number;
 };
+
+// corpo de post /animal/cadastrar (so admin)
+export type NovoAnimal = Omit<Animal, 'idAnimal'>;

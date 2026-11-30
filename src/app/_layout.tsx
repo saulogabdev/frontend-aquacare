@@ -19,6 +19,7 @@ function NavegacaoRaiz() {
     <Stack>
       <Stack.Protected guard={token !== null}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="admin" options={{ title: "Administração", headerBackTitle: "Voltar" }} />
       </Stack.Protected>
       <Stack.Protected guard={token === null}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

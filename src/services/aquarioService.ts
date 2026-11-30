@@ -1,5 +1,5 @@
 import { API_URL, apiFetch, erroDaResposta } from "./api";
-import { Aquario, NovoAquario, Diagnostico, ParametrosIdeais } from "@/types";
+import { Aquario, NovoAquario, Diagnostico, ParametrosIdeais, Animal } from "@/types";
 
 function cabecalhos(token: string) {
     return {
@@ -107,4 +107,20 @@ export async function excluirAquario(token: string, idAquario: number): Promise<
     if (!response.ok) {
         throw await erroDaResposta(response, "Falha ao excluir aquário");
     }
+}
+
+export async function listarEspeciesRecomendadas(token: string, idAquario: number): Promise<Animal[]> {
+    const response = await apiFetch(`${API_URL}/aquarios/${idAquario}/especies-recomendadas` , {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw await erroDaResposta(response, "Falha ao listar espécies recomendadas");
+    }
+
+    const especies: Animal[] = await response.json();
+    return especies;
 }

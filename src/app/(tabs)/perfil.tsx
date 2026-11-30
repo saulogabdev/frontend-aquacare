@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useRouter } from "expo-router";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { useAquarioContext } from "@/contexts/AquarioContext";
 import { Card, Tela, TituloTela } from "@/components/ui";
+import ModalEditarConta from "@/components/ModalEditarConta";
 import { cores, gradientes, raio } from "@/theme";
 import { formatarData, iniciais } from "@/utils/formatar";
 
@@ -22,7 +25,9 @@ function Linha({ icone, rotulo, valor }: { icone: keyof typeof Ionicons.glyphMap
 }
 
 export default function Perfil() {
+    const router = useRouter();
     const { usuario, sair } = useAuthContext();
+    const [editando, setEditando] = useState(false);
     const { aquarios } = useAquarioContext();
 
     return (
@@ -36,6 +41,12 @@ export default function Perfil() {
                 <Text style={styles.nome}>{usuario?.nome ?? "Carregando..."}</Text>
                 {usuario && <Text style={styles.email}>{usuario.email}</Text>}
                 {usuario?.role === "ADMIN" && <Text style={styles.selo}>Administrador</Text>}
+                {usuario && (
+                    <Pressable style={styles.botaoEditar} onPress={() => setEditando(true)}>
+                        <Ionicons name="create-outline" size={16} color={cores.primaria} />
+                        <Text style={styles.textoEditar}>Editar conta</Text>
+                    </Pressable>
+                )}
             </Card>
 
             {usuario && (
@@ -45,10 +56,20 @@ export default function Perfil() {
                 </Card>
             )}
 
+            {usuario?.role === "ADMIN" && (
+                <Pressable style={styles.botaoAdmin} onPress={() => router.push("/admin")}>
+                    <Ionicons name="shield-checkmark-outline" size={20} color="#6d28d9" />
+                    <Text style={styles.textoAdmin}>Administração</Text>
+                    <Ionicons name="chevron-forward" size={18} color="#6d28d9" />
+                </Pressable>
+            )}
+
             <Pressable style={styles.botaoSair} onPress={() => sair()}>
                 <Ionicons name="log-out-outline" size={20} color={cores.perigo} />
                 <Text style={styles.textoSair}>Sair da conta</Text>
             </Pressable>
+
+            {editando && <ModalEditarConta onFechar={() => setEditando(false)} />}
         </Tela>
     );
 }
@@ -115,6 +136,38 @@ const styles = StyleSheet.create({
         fontSize: 15,
         fontWeight: "600",
         color: cores.texto,
+    },
+    botaoEditar: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        marginTop: 12,
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderRadius: raio.pilula,
+        borderWidth: 1,
+        borderColor: cores.primaria,
+    },
+    textoEditar: {
+        color: cores.primaria,
+        fontWeight: "bold",
+    },
+    botaoAdmin: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        backgroundColor: "#f5f3ff",
+        borderWidth: 1,
+        borderColor: "#ddd6fe",
+        borderRadius: raio.pequeno,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
+    },
+    textoAdmin: {
+        flex: 1,
+        color: "#6d28d9",
+        fontWeight: "bold",
+        fontSize: 15,
     },
     botaoSair: {
         flexDirection: "row",

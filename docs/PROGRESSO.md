@@ -599,7 +599,7 @@ vindos do histórico (tira o `alertasPorAquario`); mostrar os alertas devolvidos
 
 ## Plano final (13/11/2026 → 27/11/2026, entrega confirmada em 23/11)
 
-**Prazos (atualizado em 25/11):** o **ARTIGO** é entregue até **27/11**. O **app** pode continuar evoluindo até
+**Prazos (atualizado em 27/11):** o **ARTIGO** foi adiado pela professora para **segunda, 30/11**. O **app** pode continuar evoluindo até
 **08/12**, desde que não fuja do que o artigo descreve (nada grande que não esteja no texto).
 
 **Requisitos do artigo (Quadro 2, versão de 24/09) × app (26/11):** 9 ✅, 5 🟡, 4 ❌.
@@ -641,6 +641,18 @@ faixas sem sobreposição, Ca/Mg com dados reais.
    cadastro é só ADMIN). Aba Espécies com seletor Peixes/Plantas. A API não devolve alertas ao associar planta:
    a análise (luz por lúmens/L, CO₂, compatibilidade pH/temp com os peixes) aparece no diagnóstico.
    Demo: HC Cuba em aquário sem CO₂ e sem luminária → 2 alertas; ligar CO₂ no editar aquário → some 1.
+9. 🟡 **Admin e pedidos de espécie (27/11).** Perfil → "Administração" (só ADMIN; usuário admin no banco:
+   sau***@teste.com). Cadastrar espécie (`EspecieForm`, POST /animal/cadastrar) **funciona**; recarrega o catálogo.
+   Pedidos: aba Espécies → "Não encontrou? Solicite..." (`ModalSolicitarEspecie`) e lista no admin (recusar,
+   cadastrar a partir do pedido, marcar atendido). **Falta o backend** (Brayan): entidade `SolicitacaoEspecie` +
+   POST /solicitacao/cadastrar, GET /solicitacao/listar (ADMIN), PUT /solicitacao/{id}/status (ADMIN). Até lá, o app
+   mostra "ainda não está disponível no servidor" (404). Telas feitas antes para os prints do artigo.
+10. ✅ **Espécies recomendadas (27/11).** Aba Espécies → Peixes: "Recomendadas/Todas". A API filtra tipo de água +
+    compatibilidade com os peixes + não presentes; o app filtra também pela água do último registro (pH/temp).
+    Ideal: levar o filtro da água para o `RecomendacaoService` (Brayan).
+11. ✅ **Editar conta (27/11).** Perfil → "Editar conta" (nome e e-mail). O PUT /usuarios/{id} devolve um token
+    novo (o antigo guarda o e-mail velho): `editarConta` no AuthContext salva o token novo e recarrega o usuário.
+    Excluir conta (DELETE /usuarios/{id}, com cascata) ainda não está no app.
 Trabalho futuro "adicionável": regras de CO₂/plantas/iluminação (base de dados já pronta).
 
 **Teste da amônia tóxica para a banca (26/11, conferido com a fórmula do `ToxicidadeService`):** aquário só com
